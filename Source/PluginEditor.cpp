@@ -145,9 +145,11 @@ AbissalBaixoEditor::AbissalBaixoEditor (AbissalBaixoProcessor& p)
 
     loadButton.onClick = [this]
     {
+        // criado aqui fora: o MSVC erra o "this" quando isso fica na captura da lambda interna
+        juce::Component::SafePointer<AbissalBaixoEditor> safe (this);
         chooser = std::make_unique<juce::FileChooser> ("Escolha um IR de caixa", juce::File(), "*.wav;*.aif;*.aiff");
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
-                              [safe = juce::Component::SafePointer<AbissalBaixoEditor> (this)] (const juce::FileChooser& fc)
+                              [safe] (const juce::FileChooser& fc)
                               {
                                   if (safe != nullptr && fc.getResult().existsAsFile())
                                   {
